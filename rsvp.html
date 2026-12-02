@@ -41,18 +41,6 @@
             padding: 10px;
         }
 
-        .profWindow {
-            width: 0px; /* formerly 100% */
-            min-height: 144px;
-            padding: 20px;
-            background-color: #CFFF45;
-            border: 3px solid black;
-            border-radius: 12px;
-            vertical-align: top;
-            float: none;
-            display: none; /* remove this on the main site */
-        }
-
         .formbox {
             background: #FFFFF5;
             padding: 40px;
@@ -87,11 +75,18 @@
                 box-sizing: border-box;
             }
 
+            .formbox input:read-only {
+                background-color: #e9ecef;
+                color: #6c757d;
+                border: 1px solid #ced4da;
+                cursor: not-allowed;
+            }
+
             .formbox textarea {
                 font-family: Verdana;
                 font-size: 12px;
                 width: 100%;
-                min-height: 120px;
+                min-height: 75px;
                 padding: 10px;
                 margin: 8px 0;
                 border: 1px solid #ccc;
@@ -157,11 +152,11 @@
     <div style="justify-content: center; max-width: 500px; margin: 0 auto ">
         <div class="formbox">
             <form id="guestForm">
-                <label for="guestName">Your Name*</label>&emsp;
-                <input type="text" id="guestName" name="Name" placeholder="Your name" required>
-                <br>
                 <label for="guestEmail">E-mail address*</label>&emsp;
                 <input type="email" id="guestEmail" name="E-mail" placeholder="E-mail" required>
+                <br>
+                <label for="guestName">Your Name*</label>&emsp;
+                <input type="text" id="guestName" name="Name" placeholder="Your name" required>
                 <br>
                 <label for="guestPhone">Phone Number</label>&emsp;
                 <input type="text" id="guestPhone" name="Phone Number" placeholder="Phone number">
@@ -174,7 +169,6 @@
                     <option value="no">No</option>
                 </select>
                 <div id="guestDetails" style="display: none; margin-top: 10px;">
-                    <!--<div id="guestDetails" style="margin-top: 10px;">-->
                     <label for="attendanceNum">How many people are attending? <small>(Include yourself)</small>*</label>
                     <input type="number" id="attendanceNum" name="Num" min="1" required>
                     <br>
@@ -190,6 +184,7 @@
                 <p><small><small><small>Fields with * are required!</small></small></small></p><br>
                 <div style="display: flex; justify-content: space-between;">
                     <button type="button" id="editBtn">Edit</button>
+                    <button type="button" id="clearEditBtn" hidden>Clear</button>
                     <span style="margin-right: 10%;"></span>
                     <button type="submit" id="submitBtn"><b>RSVP</b></button>
                     <!--<<button type="reset" id="resetBtn">Reset</button>-->
@@ -197,9 +192,72 @@
 
             </form>
 
+
+            <p id="statusMessage"></p>
+
+            <script>
+                const scriptURL = 'https://script.google.com/macros/s/AKfycbwcWmM9WkueVQMejzu5eESr5NJt75Nh0HzO1CqilzulAUj9l4w0CGUAOYL3qEAcxa9r/exec';
+                const statusMessage = document.getElementById('statusMessage');
+                const editBtn = document.getElementById('editBtn');
+                const clearBtn = document.getElementById('clearEditBtn');
+                const mailField = document.getElementById('guestEmail');
+                //const editorForm = document.getElementById('editorForm');
+
+                editBtn.addEventListener("click", async () => {
+                    const emailToFind = mailField.value.trim();
+                    if (!emailToFind) return;
+
+                    statusMessage.textContent = "Searching...";
+                    try {
+                        const response = await fetch(`${scriptURL}?E-mail=${encodeURIComponent(emailToFind)}`);
+                        const result = await response.json();
+
+                        if (result.result === "found") {
+                            // Populate fields using keys matching Sheet headers
+                            mailField.value = result.data["E-mail"] || "";
+                            mailField.readOnly = true; // Lock key during edit
+                            document.getElementById("guestName").value = result.data["Name"] || "";
+                            document.getElementById("guestPhone").value = result.data["Phone Number"] || "";
+                            document.getElementById("attendance").value = result.data["Attending?"] || "Yes";
+                            document.getElementById("attendanceNum").value = result.data["Num"] || 0;
+                            document.getElementById("attendees").value = result.data["Guests"] || "";
+                            document.getElementById("allergies").value = result.data["Allergies"] || "";
+                            document.getElementById("comments").value = result.data["Comments"] || "";
+
+                            toggleGuestDetails(); // Ensure dynamic fields match loaded state
+                            statusMessage.textContent = "Response loaded. Edit above and save.";
+                        } else {
+                            statusMessage.textContent = result.error || "No record found. Please fill out a new form.";
+                            /*result.error
+                                ? `Apps Script Error: ${result.error}`
+                                : "No record found. You can fill out the form as a new entry.";*/
+                            mailField.value = emailToFind;
+                            mailField.readOnly = false;
+                        }
+                    } catch (error) {
+                        statusMessage.textContent = "Error loading data.";
+                        console.error(error);
+                    }
+                });
+            </script>
+
             <script>
                 const attendingSelect = document.getElementById('attendance');
                 const guestDetails = document.getElementById('guestDetails');
+
+                function toggleGuestDetails() {
+                    var att = attendingSelect.value === 'yes' || this.value === 'maybe';
+                    guestDetails.style.display = att ? "block" : "none";
+                    if (!att) {
+                        // clear the hidden input so old data isn't submitted
+                        document.getElementById('attendanceNum').value = '';
+                        document.getElementById('attendees').value = '';
+                        document.getElementById('allergies').value = '';
+                    }
+                    document.getElementById('attendanceNum').required = att;
+                    document.getElementById('attendees').required = att;
+                    //document.getElementById('comments').required = !att;
+                }
 
                 attendingSelect.addEventListener('change', function () {
                     var att = this.value === 'yes' || this.value === 'maybe';
@@ -219,39 +277,38 @@
                 });
             </script>
 
-            <p id="statusMessage"></p>
-
             <script>
-                const scriptURL = 'https://script.google.com/macros/s/AKfycbzyW8dc5MWvoQH0Xy0gOaRY3SlSbfVQr3692EcqIyzglHG_FN923pqVplPreIfkzHW4/exec';
+                const scriptURL1 = 'https://script.google.com/macros/s/AKfycbwcWmM9WkueVQMejzu5eESr5NJt75Nh0HzO1CqilzulAUj9l4w0CGUAOYL3qEAcxa9r/exec';
                 const form = document.getElementById('guestForm');
-                const statusMessage = document.getElementById('statusMessage');
+                const statusMsg = document.getElementById('statusMessage');
                 const submitBtn = document.getElementById('submitBtn');
 
                 const guestDetailsRet = document.getElementById('guestDetails');
                 const nextSteps = document.getElementById('hotelBtn');
 
-                form.addEventListener('submit', e => {
+                form.addEventListener("submit", async (e) => {
                     e.preventDefault();
-                    submitBtn.disabled = true;
-                    statusMessage.textContent = 'Submitting...';
+                    statusMsg.textContent = "Saving...";
 
-                    fetch(scriptURL, {
-                        method: 'POST',
-                        body: new FormData(form)
-                    })
-                        .then(response => {
-                            statusMessage.textContent = 'Form submitted successfully! \nClick on Next Steps to continue.';
-                            form.reset();
-                            //nextSteps.hidden = false;
-                            //guestDetails.style.display = 'none';
-                        })
-                        .catch(error => {
-                            statusMessage.textContent = 'Error submitting form. Please try again.';
-                            console.error('Error!', error.message);
-                        })
-                        .finally(() => {
-                            submitBtn.disabled = false;
+                    const formData = new FormData(form);
+
+                    try {
+                        const response = await fetch(scriptURL, {
+                            method: "POST",
+                            body: formData
                         });
+                        const result = await response.json();
+
+                        if (result.action === "updated" || result.action === "created") {
+                            statusMsg.textContent = `Successfully ${result.action}! Click on Next Steps to continue.`;
+                            form.reset();
+                            document.getElementById("guestEmail").readOnly = false;
+                            toggleGuestDetails(); // Reset dynamic section visibility
+                        }
+                    } catch (error) {
+                        statusMsg.textContent = "Error saving changes.";
+                        console.error(error);
+                    }
                 });
                 form.addEventListener('reset', () => {
                     guestDetailsRet.style.display = 'none';
