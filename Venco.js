@@ -19,7 +19,7 @@ function ToGuestList() {
     //window.location.href = "";
 }
 function ToHotels() {
-    window.location.href = "/hotelinfo.html";
+    window.location.href = "/Pat65-Celebration/hotelinfo.html";
 }
 function getBirthday() {
     // Get the values from the input fields
