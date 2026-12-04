@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/3.1.5/css/dataTables.dataTables.min.css">
+    <style>
+        body {
+            width: min(100%, 900px);
+            margin: 0 auto;
+            justify-content: center;
+        }
+
+        button {
+            font-family: Verdana;
+            width: 200px;
+            padding: 10px;
+            background-color: #44AA99;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 3px 6px black;
+        }
+
+            button:hover {
+                background-color: #009966;
+            }
+
+            button:active {
+                box-shadow: 0 0 3px black;
+                transform: translateY(3px);
+            }
+
+        #venLogo {
+            width: 300px;
+            height: 300px;
+            float: none;
+            margin: 10px;
+        }
+
+        #aboutBtn {
+            width: 60%;
+            padding: 10px;
+        }
+
+        .formbox {
+            background: #FFFFF5;
+            padding: 40px;
+            border-radius: 8px;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            width: min(500, 90vw);
+            max-width: 100%;
+            margin: 0 auto
+        }
+            .formbox h2 {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .formbox label {
+                font-family: Verdana;
+                font-size: 12px;
+            }
+
+            .formbox input[type="text"],
+            .formbox input[type="textarea"],
+            .formbox input[type="select"],
+            .formbox input[type="email"],
+            .formbox input[type="date"] {
+                font-family: Verdana;
+                width: 100%;
+                padding: 10px;
+                margin: 8px 0;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                box-sizing: border-box;
+            }
+
+            .formbox input:read-only {
+                background-color: #e9ecef;
+                color: #6c757d;
+                border: 1px solid #ced4da;
+                cursor: not-allowed;
+            }
+
+            .formbox textarea {
+                font-family: Verdana;
+                font-size: 12px;
+                width: 100%;
+                min-height: 120px;
+                padding: 10px;
+                margin: 8px 0;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                box-sizing: border-box;
+                resize: vertical;
+            }
+
+            .formbox button {
+                font-family: Verdana;
+                width: 100%;
+                padding: 10px;
+                background-color: #66AA55;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+
+                .formbox button:hover {
+                    background-color: #339900;
+                }
+
+        footer {
+            text-align: center;
+            padding: 3px;
+            background-color: #489000;
+            color: white;
+        }
+
+        @media screen and (min-width: 600px) {
+
+            #venLogo {
+                width: 300px;
+                margin: 10px;
+            }
+
+            #aboutBtn {
+                width: 250px;
+                padding: 10px;
+            }
+
+        }
+    </style>
+    <script src="/Venco.js"></script>
+    <title>Hotel Information</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <h1 id="pageTop" style="text-align:center">Hotel Information</h1>
+
+    <div class="formbox">
+        <form id="validationBox">
+            <label for="guestEmail" style="font-size: 20px">Verify your e-mail</label>
+            <input type="email" id="guestEmail" name="E-mail" placeholder="E-mail" required>
+            <div style="margin-top: 10px; display:flex; justify-content: space-between;">
+                <span></span>
+                <button type="button" id="submitBtn" style="width: min(100%, 180px) ">Next</button>
+            </div>
+        </form>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+        <button type="button" onclick="ReservForm()" style="font-size:150%;">Back</button>
+    </div>
+    <div class="formbox" style="display:none">
+        <!-- has the information-->
+
+    </div>
+    <div style="justify-content:center">
+
+        <!--
+        <script>
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbxMBSIn30oCy0qqRxZBmR_eVX0Dg5aMbZE9-W9SWzgXlNky9VxMfg3RzoSZOlHKTLjq4w/exec';
+
+            fetch(scriptURL)
+                .then(response => response.json())
+                .then(data => {
+                    const list = document.getElementById('sheet-data');
+                    list.innerHTML = ''; // Clear loading text
+
+                    data.forEach(row => {
+                        const li = document.createElement('li');
+                        var att = row["Are you attending?"] == "Yes" ? 1 : row["Are you attending?"] == "No" ? -1 : 0;
+                        var guests = row["Who is attending?"].split("\n").filter(gName => gName !== "");
+                        var foodAlg = row["Are there any dietary restrictions for any guests that we should know of? (Optional)"];
+                        var comments = row["Leave any other questions or comments here."];
+                        li.style.whiteSpace = 'pre-line';
+                        li.style.fontFamily = 'Tahoma, sans-serif';
+                        li.textContent = `Your name: ${row["Your full name"]}\n`;
+                        li.textContent += `Email: ${row["Email Address"]}\n`;
+                        li.textContent += `Phone: ${row["Phone Number"]}\n\n`;
+                        li.textContent += `${att == 1 ? "YES - You're going.\n" : att == -1 ? "NO - You're not going.\n" : "MAYBE - You might go."}\n`;
+                        li.textContent += att < 0 ? "" : `Guests attending: ${row["How many people are attending?"]}/${guests.length}\n`;
+                        li.textContent += att < 0 ? "" : `${row["Who is attending?"]}\n\n`;
+                        li.textContent += att < 0 ? "" : `Dietary restrictions: ${foodAlg === "" ? "none" : foodAlg}\n\n`;
+                        li.textContent += comments === "" ? "" : `Other comments: ${comments}\n\n`;
+                        //guest warnings
+                        if (att >= 0) {
+                            const uniqueGuests = (arr) => new Set(guests).size !== guests.length;
+                            if (row["How many people are attending?"] !== guests.length) {
+                                li.textContent += "WARNING: the number provided on the form and the number on the guest list do not match.\n\n";
+                            } else if (!uniqueGuests) {
+                                li.textContent += "WARNING: duplicate guests detected!\n\n";
+                            } else if (!guests.includes(row["Your full name"])) {
+                                li.textContent += "WARNING: you need to include yourself in the count.\n\n";
+                            }
+                        }
+                        //li.textContent += "\n";
+                        list.appendChild(li);
+                    });
+                })
+                .catch(error => console.error('Error fetching sheet data:', error));
+        </script>
+        -->
+
+    </div>
+    
+    <hr />
+
+    <div style="margin-top: 50px;"></div>
+    <footer>
+        <!-- <p><a href="/about.html" style="color:white"><i>About Venison</i></a></p> -->
+        <p style="font-size: 75%;">&copy; 2026 Venison. All rights reserved.</p>
+    </footer>
+</body>
+
+</html>
