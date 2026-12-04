@@ -192,11 +192,12 @@
 
             </form>
 
-
+            <p id="editMessage">Enter your e-mail and then click on Edit to edit an existing form, or fill out a new form.</p>
             <p id="statusMessage"></p>
 
             <script>
                 const scriptURL = 'https://script.google.com/macros/s/AKfycbwcWmM9WkueVQMejzu5eESr5NJt75Nh0HzO1CqilzulAUj9l4w0CGUAOYL3qEAcxa9r/exec';
+                const editMessage = document.getElementById('editMessage');
                 const statusMessage = document.getElementById('statusMessage');
                 const editBtn = document.getElementById('editBtn');
                 const clearBtn = document.getElementById('clearEditBtn');
@@ -205,7 +206,11 @@
 
                 editBtn.addEventListener("click", async () => {
                     const emailToFind = mailField.value.trim();
-                    if (!emailToFind) return;
+                    if (!emailToFind) {
+                        editMessage.textContent = "Enter your e-mail and then click on Edit to edit an existing form, or fill out a new form.";
+                        statusMessage.textContent = "";
+                        return;
+                    }
 
                     statusMessage.textContent = "Searching...";
                     try {
@@ -225,9 +230,13 @@
                             document.getElementById("comments").value = result.data["Comments"] || "";
 
                             toggleGuestDetails(); // Ensure dynamic fields match loaded state
-                            statusMessage.textContent = "Response loaded. Edit above and save.";
+                            editMessage.textContent = "Response loaded. Edit above and save.";
+                            statusMessage.textContent = "";
+                            editBtn.hidden = true;
+                            clearBtn.hidden = false;
                         } else {
-                            statusMessage.textContent = result.error || "No record found. Please fill out a new form.";
+                            editMessage.textContent = result.error || "E-mail not found. Please fill out a new form.";
+                            statusMessage.textContent = "";
                             /*result.error
                                 ? `Apps Script Error: ${result.error}`
                                 : "No record found. You can fill out the form as a new entry.";*/
@@ -238,6 +247,15 @@
                         statusMessage.textContent = "Error loading data.";
                         console.error(error);
                     }
+                });
+                clearBtn.addEventListener('click', () => {
+                    form.reset();
+                    document.getElementById("guestEmail").readOnly = false;
+                    toggleGuestDetails(); // Reset dynamic section visibility
+                    editBtn.hidden = false;
+                    clearBtn.hidden = true;
+                    editMessage.textContent = "Enter your e-mail and then click on Edit to edit an existing form, or fill out a new form.";
+                    statusMessage.textContent = "";
                 });
             </script>
 
@@ -280,6 +298,7 @@
             <script>
                 const scriptURL1 = 'https://script.google.com/macros/s/AKfycbwcWmM9WkueVQMejzu5eESr5NJt75Nh0HzO1CqilzulAUj9l4w0CGUAOYL3qEAcxa9r/exec';
                 const form = document.getElementById('guestForm');
+                const editMsg = document.getElementById('editMessage');
                 const statusMsg = document.getElementById('statusMessage');
                 const submitBtn = document.getElementById('submitBtn');
 
@@ -304,6 +323,8 @@
                             form.reset();
                             document.getElementById("guestEmail").readOnly = false;
                             toggleGuestDetails(); // Reset dynamic section visibility
+                            editBtn.hidden = false;
+                            clearBtn.hidden = true;
                         }
                     } catch (error) {
                         statusMsg.textContent = "Error saving changes.";
@@ -312,6 +333,7 @@
                 });
                 form.addEventListener('reset', () => {
                     guestDetailsRet.style.display = 'none';
+                    editMsg.textContent = "Enter your e-mail and then click on Edit to edit an existing form, or fill out a new form.";
                 });
             </script>
 
@@ -319,7 +341,7 @@
     </div>
     <div style="display: flex; justify-content: space-between; margin-top: 24px;">
         <button type="button" onclick="ToHomePage()" style="font-size:150%;">Back</button>
-        <button type="button" onclick="" id="hotelBtn" style="font-size:150%;" hidden>Next Steps</button> <!--Hotel Info-->
+        <button type="button" onclick="ToHotels()" id="hotelBtn" style="font-size:150%;" hidden>Next Steps</button> <!--Hotel Info-->
     </div>
     <hr />
 
