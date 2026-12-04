@@ -18,6 +18,9 @@ function ReservForm() {
 function ToGuestList() {
     //window.location.href = "";
 }
+function ToHotels() {
+    window.location.href = "/hotelinfo.html";
+}
 function getBirthday() {
     // Get the values from the input fields
     const dobInput = document.getElementById('birthdate').value;;
