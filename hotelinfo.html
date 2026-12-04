@@ -157,55 +157,8 @@
     </div>
     <div class="formbox" style="display:none">
         <!-- has the information-->
-
     </div>
     <div style="justify-content:center">
-
-        <!--
-        <script>
-            const scriptURL = 'https://script.google.com/macros/s/AKfycbxMBSIn30oCy0qqRxZBmR_eVX0Dg5aMbZE9-W9SWzgXlNky9VxMfg3RzoSZOlHKTLjq4w/exec';
-
-            fetch(scriptURL)
-                .then(response => response.json())
-                .then(data => {
-                    const list = document.getElementById('sheet-data');
-                    list.innerHTML = ''; // Clear loading text
-
-                    data.forEach(row => {
-                        const li = document.createElement('li');
-                        var att = row["Are you attending?"] == "Yes" ? 1 : row["Are you attending?"] == "No" ? -1 : 0;
-                        var guests = row["Who is attending?"].split("\n").filter(gName => gName !== "");
-                        var foodAlg = row["Are there any dietary restrictions for any guests that we should know of? (Optional)"];
-                        var comments = row["Leave any other questions or comments here."];
-                        li.style.whiteSpace = 'pre-line';
-                        li.style.fontFamily = 'Tahoma, sans-serif';
-                        li.textContent = `Your name: ${row["Your full name"]}\n`;
-                        li.textContent += `Email: ${row["Email Address"]}\n`;
-                        li.textContent += `Phone: ${row["Phone Number"]}\n\n`;
-                        li.textContent += `${att == 1 ? "YES - You're going.\n" : att == -1 ? "NO - You're not going.\n" : "MAYBE - You might go."}\n`;
-                        li.textContent += att < 0 ? "" : `Guests attending: ${row["How many people are attending?"]}/${guests.length}\n`;
-                        li.textContent += att < 0 ? "" : `${row["Who is attending?"]}\n\n`;
-                        li.textContent += att < 0 ? "" : `Dietary restrictions: ${foodAlg === "" ? "none" : foodAlg}\n\n`;
-                        li.textContent += comments === "" ? "" : `Other comments: ${comments}\n\n`;
-                        //guest warnings
-                        if (att >= 0) {
-                            const uniqueGuests = (arr) => new Set(guests).size !== guests.length;
-                            if (row["How many people are attending?"] !== guests.length) {
-                                li.textContent += "WARNING: the number provided on the form and the number on the guest list do not match.\n\n";
-                            } else if (!uniqueGuests) {
-                                li.textContent += "WARNING: duplicate guests detected!\n\n";
-                            } else if (!guests.includes(row["Your full name"])) {
-                                li.textContent += "WARNING: you need to include yourself in the count.\n\n";
-                            }
-                        }
-                        //li.textContent += "\n";
-                        list.appendChild(li);
-                    });
-                })
-                .catch(error => console.error('Error fetching sheet data:', error));
-        </script>
-        -->
-
     </div>
     
     <hr />
