@@ -112,6 +112,18 @@
                     background-color: #339900;
                 }
 
+        .hotel-info {
+            font-family: Verdana;
+            background: #F0FFF0;
+            padding: min(40px, 10%);
+            border-radius: min(40px, 10%);
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(0,0,0,1);
+            width: min(500, 90vw);
+            max-width: 100%;
+            margin: 0 auto
+        }
+        
         footer {
             text-align: center;
             padding: 3px;
@@ -149,16 +161,120 @@
                 <button type="button" id="submitBtn" style="width: min(100%, 180px) ">Next</button>
             </div>
         </form>
+        <p id="statusMessage"></p>
     </div>
 
     <div style="display: flex; justify-content: space-between; margin-top: 24px;">
         <button type="button" onclick="ReservForm()" style="font-size:150%;">Back</button>
     </div>
-    <div class="formbox" style="display:none">
+    <p id="lowerStatusMessage" style="text-align: center"></p>
+
+    <div class="hotel-info" id="hotelInfo" hidden>
         <!-- has the information-->
+        <h2>Where to stay</h2>
+        <p>
+            Some rooms have been blocked at negotiated discounted rates. Pls call the
+            hotel directly using the information below to reserve your room. If you have
+            problems booking by phone or online, pls complete the form at the link
+            below and email to the hotel.
+        </p>
+
+        <p>
+            <strong>Hotel:</strong> <a href="https://www.choicehotels.com/new-jersey/absecon/comfort-suites-hotels/nj278" target="_blank" rel="noopener noreferrer">Comfort Suites North</a>
+        </p>
+
+        <p>342 E. White Horse Pike, Absecon, NJ 08205</p>
+        <p><strong>Group Name:</strong> Eigbe Patrick</p>
+        <p><strong>Check-In:</strong> April 16, 2027</p>
+        <p><strong>Check-Out:</strong> April 18, 2027</p>
+
+        <p>
+            <strong>Room Types &amp; other information</strong> –
+            <a href="https://www.choicehotels.com/new-jersey/absecon/comfort-suites-hotels/nj278" target="_blank" rel="noopener noreferrer">see hotel web site for details</a>
+        </p>
+        <ul>
+            <li>King Size Bedrooms</li>
+            <li>Double Bedrooms</li>
+        </ul>
+
+        <h3>Room Rates</h3>
+        <p>April 16, 2027 - Friday $99.00 + Tax</p>
+        <p>April 17, 2027 - Saturday $129.00 + Tax</p>
+        <p>All rates are per room, per night, plus applicable taxes.</p>
+
+        <h3>Reservation Cut-Off Date</h3>
+        <p>All rooms must be booked by <em>February 28, 2027</em>.</p>
+        <ul>
+            <li>
+                Guests who have booked rooms and cancel after <strong>February 28, 2027</strong>, will
+                be charged for the first night's stay.
+            </li>
+        </ul>
+
+        <h2>How to get to the Part Venue:</h2>
+        <p>
+            Lakeside Manor at Lenape Lake –
+            <a href="" target="_blank" rel="noopener noreferrer">add link</a>
+        </p>
+        <p>753 Park Rd, Mays Landing, NJ 08330</p>
+
     </div>
-    <div style="justify-content:center">
-    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwcWmM9WkueVQMejzu5eESr5NJt75Nh0HzO1CqilzulAUj9l4w0CGUAOYL3qEAcxa9r/exec';
+        const statusMessage = document.getElementById('statusMessage');
+        const statusMessage2 = document.getElementById('lowerStatusMessage');
+        const infoBtn = document.getElementById('infoBtn');
+        const mailField = document.getElementById('guestEmail');
+        const hotelInfo = document.getElementById('hotelInfo');
+
+        infoBtn.addEventListener("click", async () => {
+            const emailToFind = mailField.value.trim();
+            if (!emailToFind) { return; }
+
+            statusMessage.textContent = "Verifying...";
+            statusMessage2.textContent = "";
+            //hotelInfo.hidden = true;
+            try {
+                const response = await fetch(`${scriptURL}?E-mail=${encodeURIComponent(emailToFind)}`);
+                const result = await response.json();
+
+                if (result.result === "found") {
+                    // Unlock the form
+                    mailField.value = result.data["E-mail"] || "";
+
+                    var guestName = result.data["Name"] || "";
+                    var attResponse = (result.data["Attending?"] || "").toLowerCase();
+                    var numGuests = result.data["Num"] || 0;
+
+                    //document.getElementById("guestName").value = result.data["Name"] || "";
+                    //document.getElementById("attendance").value = result.data["Attending?"] || "Yes";
+                    //document.getElementById("attendanceNum").value = result.data["Num"] || 0;
+                    //document.getElementById("attendees").value = result.data["Guests"] || "";
+
+                    if (attResponse == "yes" || attResponse == "maybe") {
+                        statusMessage.textContent = `Welcome, ${guestName}!`;
+                        statusMessage2.textContent = `${guestName}, below is your hotel information:`;
+                        hotelInfo.hidden = false;
+
+                    } else {
+                        statusMessage.textContent = `${guestName}, it appears you are not going. If this is a mistake, please press Back and update your information.`;
+                        statusMessage2.textContent = "";
+                    }
+                } else {
+                    statusMessage.textContent = result.error || "E-mail not found. Please press Back and fill out a new form.";
+                    statusMessage2.textContent = "";
+                    /*result.error
+                        ? `Apps Script Error: ${result.error}`
+                        : "No record found. You can fill out the form as a new entry.";*/
+                    //mailField.value = emailToFind;
+                }
+            } catch (error) {
+                statusMessage.textContent = "Error loading data.";
+                console.error(error);
+            }
+        });
+    </script>
     
     <hr />
 
