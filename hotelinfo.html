@@ -158,7 +158,7 @@
             <input type="email" id="guestEmail" name="E-mail" placeholder="E-mail" required>
             <div style="margin-top: 10px; display:flex; justify-content: space-between;">
                 <span></span>
-                <button type="button" id="submitBtn" style="width: min(100%, 180px) ">Next</button>
+                <button type="button" id="infoBtn" style="width: min(100%, 180px) ">Next</button>
             </div>
         </form>
         <p id="statusMessage"></p>
@@ -246,11 +246,6 @@
                     var guestName = result.data["Name"] || "";
                     var attResponse = (result.data["Attending?"] || "").toLowerCase();
                     var numGuests = result.data["Num"] || 0;
-
-                    //document.getElementById("guestName").value = result.data["Name"] || "";
-                    //document.getElementById("attendance").value = result.data["Attending?"] || "Yes";
-                    //document.getElementById("attendanceNum").value = result.data["Num"] || 0;
-                    //document.getElementById("attendees").value = result.data["Guests"] || "";
 
                     if (attResponse == "yes" || attResponse == "maybe") {
                         statusMessage.textContent = `Welcome, ${guestName}!`;
